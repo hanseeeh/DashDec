@@ -12,6 +12,7 @@ export type UserRow = {
   role: "superadmin" | "admin";
   can_create: boolean;
   can_delete: boolean;
+  avatar_v?: number | null;
 };
 
 export function UserForm({ user }: { user?: UserRow }) {

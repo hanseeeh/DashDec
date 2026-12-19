@@ -11,3 +11,5 @@ export const initials = (name: string) =>
     .join("") || "?";
 
 export const roleLabel = (role: string) => (role === "superadmin" ? "SuperAdmin" : "Admin");
+
+export const avatarUrl = (id: number, v: number | null | undefined) => (v ? `/avatar/${id}?v=${v}` : null);

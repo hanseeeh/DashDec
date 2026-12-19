@@ -13,6 +13,7 @@ export type User = {
   role: Role;
   can_create: boolean;
   can_delete: boolean;
+  avatar_v: number | null;
 };
 
 const COOKIE = "session";
@@ -37,14 +38,14 @@ export async function destroySession() {
   (await cookies()).delete(COOKIE);
 }
 
-// Ambil user dari DB tiap request, jadi perubahan akses dari SuperAdmin langsung berlaku.
 export async function getUser(): Promise<User | null> {
   const token = (await cookies()).get(COOKIE)?.value;
   if (!token) return null;
   try {
     const { payload } = await jwtVerify(token, secret());
     const rows = await sql`
-      SELECT id, name, username, role, can_create, can_delete
+      SELECT id, name, username, role, can_create, can_delete,
+        CASE WHEN avatar IS NULL THEN NULL ELSE avatar_v END AS avatar_v
       FROM users WHERE id = ${Number(payload.uid)}`;
     return (rows[0] as User) ?? null;
   } catch {
@@ -67,7 +68,6 @@ export async function requireSuperAdmin() {
 export const can = {
   create: (u: User) => u.role === "superadmin" || u.can_create,
   update: (u: User) => u.role === "superadmin",
-  // Centang status boleh semua role yang login.
   toggleStatus: (_u: User) => true,
   delete: (u: User) => u.role === "superadmin" || u.can_delete,
 };

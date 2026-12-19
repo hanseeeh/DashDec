@@ -2,13 +2,28 @@
 
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, LogOut, Menu } from "lucide-react";
+import Link from "next/link";
+import { LayoutDashboard, LogOut, Menu, UserRound } from "lucide-react";
+import { Avatar } from "@/components/ui/avatar";
 import { labelForPath } from "@/lib/nav";
-import { initials, roleLabel } from "@/lib/utils";
+import { roleLabel } from "@/lib/utils";
 import { logout } from "@/app/login/actions";
 import { ThemeToggle } from "./theme-toggle";
+import { BackgroundSettings } from "@/components/background/background-settings";
 
-export function Topbar({ name, role, onOpenSidebar }: { name: string; role: string; onOpenSidebar: () => void }) {
+export function Topbar({
+  name,
+  username,
+  role,
+  avatar,
+  onOpenSidebar,
+}: {
+  name: string;
+  username: string;
+  role: string;
+  avatar: string | null;
+  onOpenSidebar: () => void;
+}) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -27,7 +42,7 @@ export function Topbar({ name, role, onOpenSidebar }: { name: string; role: stri
   }, [open]);
 
   return (
-    <header className="sticky top-0 z-20 flex h-16 shrink-0 items-center gap-3 border-b border-[var(--border)] bg-[var(--background)]/90 px-4 backdrop-blur sm:px-6 lg:px-8">
+    <header className="card sticky top-3 z-20 mt-3 flex h-14 shrink-0 items-center gap-3 px-3 sm:px-4">
       <button
         type="button"
         onClick={onOpenSidebar}
@@ -44,6 +59,7 @@ export function Topbar({ name, role, onOpenSidebar }: { name: string; role: stri
         <span className="truncate font-medium">{labelForPath(pathname)}</span>
       </nav>
 
+      <BackgroundSettings />
       <ThemeToggle />
 
       <div className="relative" ref={ref}>
@@ -53,17 +69,28 @@ export function Topbar({ name, role, onOpenSidebar }: { name: string; role: stri
           aria-haspopup="menu"
           aria-expanded={open}
           aria-label="Menu akun"
-          className="flex size-9 cursor-pointer items-center justify-center rounded-full bg-[var(--fill-strong)] text-[11px] font-semibold text-[var(--on-foreground)] transition-opacity hover:opacity-85"
+          className="cursor-pointer rounded-full transition-opacity hover:opacity-85"
         >
-          {initials(name)}
+          <Avatar name={name} src={avatar} className="size-9 text-[11px] ring-1 ring-[var(--border-strong)]" />
         </button>
 
         {open && (
-          <div role="menu" className="absolute right-0 top-full z-40 mt-2 w-56 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-pop)]">
-            <div className="border-b border-[var(--border)] px-4 py-3">
-              <p className="truncate text-sm font-semibold">{name}</p>
-              <p className="truncate text-xs text-[var(--muted)]">{roleLabel(role)}</p>
+          <div role="menu" className="glass-pop absolute right-0 top-full z-40 mt-2 w-56 overflow-hidden rounded-xl">
+            <div className="flex items-center gap-3 border-b border-[var(--border)] px-4 py-3">
+              <Avatar name={name} src={avatar} className="size-9 text-[11px]" />
+              <div className="min-w-0">
+                <p className="truncate text-sm font-semibold">{name}</p>
+                <p className="truncate text-xs text-[var(--muted)]">@{username} · {roleLabel(role)}</p>
+              </div>
             </div>
+            <Link
+              href="/profil"
+              role="menuitem"
+              className="flex w-full items-center gap-2.5 px-4 py-2.5 text-sm hover:bg-[var(--surface-hover)]"
+            >
+              <UserRound className="size-4" />
+              Profil
+            </Link>
             <form action={logout}>
               <button
                 type="submit"
