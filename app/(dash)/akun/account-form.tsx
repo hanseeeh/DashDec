@@ -5,8 +5,9 @@ import { useActionState } from "react";
 import { createAccount, updateAccount } from "./actions";
 import { SubmitButton } from "@/components/submit-button";
 import { STATUS_FIELDS, type Account } from "@/lib/accounts";
+import { FruitPicker, type FruitOption } from "./fruit-picker";
 
-export function AccountForm({ account }: { account?: Account }) {
+export function AccountForm({ account, fruitOptions }: { account?: Account; fruitOptions: FruitOption[] }) {
   const [error, action] = useActionState(account ? updateAccount : createAccount, null);
 
   return (
@@ -16,7 +17,7 @@ export function AccountForm({ account }: { account?: Account }) {
         <p className="mt-0.5 text-xs text-[var(--muted)]">Isi data akun lalu simpan.</p>
       </div>
       {account && <input type="hidden" name="id" value={account.id} />}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-3">
         <div>
           <label className="label">Nama Akun</label>
           <input name="nama_akun" className="input" defaultValue={account?.nama_akun} required />
@@ -29,10 +30,10 @@ export function AccountForm({ account }: { account?: Account }) {
           <label className="label">Tipe</label>
           <input name="tipe" className="input" defaultValue={account?.tipe} />
         </div>
-        <div>
-          <label className="label">Fruit</label>
-          <input name="fruit" className="input" defaultValue={account?.fruit} />
-        </div>
+      </div>
+      <div>
+        <label className="label">Fruit</label>
+        <FruitPicker options={fruitOptions} defaultValue={account?.fruits} />
       </div>
       <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
         {STATUS_FIELDS.map((s) => (

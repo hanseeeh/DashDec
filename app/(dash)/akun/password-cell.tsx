@@ -12,7 +12,7 @@ export function PasswordCell({ value }: { value: string }) {
 
   return (
     <div className="flex items-center gap-1">
-      <span className="min-w-16 font-mono text-[13px]">{show ? value : "••••••••"}</span>
+      <span className="w-20 truncate font-mono text-[13px] tabular-nums">{show ? value : "••••••••"}</span>
       <button type="button" onClick={() => setShow(!show)} aria-label={show ? "Sembunyikan" : "Lihat"} className={ICON_BTN}>
         {show ? <EyeOff className="size-3.5" /> : <Eye className="size-3.5" />}
       </button>

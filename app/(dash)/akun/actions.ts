@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { sql } from "@/lib/db";
 import { can, requireUser } from "@/lib/auth";
+import { cleanFruits } from "@/lib/accounts";
 
 function parse(formData: FormData) {
   return {
@@ -14,8 +15,22 @@ function parse(formData: FormData) {
     is_ready: formData.get("is_ready") === "on",
     is_masukin: formData.get("is_masukin") === "on",
     tipe: String(formData.get("tipe") ?? "").trim(),
-    fruit: String(formData.get("fruit") ?? "").trim(),
+    fruits: cleanFruits(formData.getAll("fruits").map(String)),
   };
+}
+
+async function checkFruits(fruits: string[], accountId = 0) {
+  if (!fruits.length) return { fruits, error: null };
+  const rows = await sql`
+    SELECT f.name, f.stock,
+      (SELECT COUNT(*) FROM accounts a WHERE a.fruits @> ARRAY[f.name] AND a.id <> ${accountId})::int AS used
+    FROM fruit_stock f WHERE f.name = ANY(${fruits})`;
+  const byName = new Map(rows.map((r) => [r.name as string, r]));
+  const unknown = fruits.filter((f) => !byName.has(f));
+  if (unknown.length) return { fruits, error: `Fruit tidak ada di Stock Fruit: ${unknown.join(", ")}.` };
+  const habis = fruits.filter((f) => byName.get(f)!.used >= byName.get(f)!.stock);
+  if (habis.length) return { fruits, error: `Stok habis: ${habis.join(", ")}.` };
+  return { fruits, error: null };
 }
 
 export async function createAccount(_: string | null, formData: FormData) {
@@ -24,10 +39,12 @@ export async function createAccount(_: string | null, formData: FormData) {
 
   const d = parse(formData);
   if (!d.nama_akun) return "Nama akun wajib diisi.";
+  const { error } = await checkFruits(d.fruits);
+  if (error) return error;
 
   await sql`
-    INSERT INTO accounts (nama_akun, password, is_create, is_otw, is_ready, is_masukin, tipe, fruit, created_by)
-    VALUES (${d.nama_akun}, ${d.password}, ${d.is_create}, ${d.is_otw}, ${d.is_ready}, ${d.is_masukin}, ${d.tipe}, ${d.fruit}, ${user.id})`;
+    INSERT INTO accounts (nama_akun, password, is_create, is_otw, is_ready, is_masukin, tipe, fruits, created_by)
+    VALUES (${d.nama_akun}, ${d.password}, ${d.is_create}, ${d.is_otw}, ${d.is_ready}, ${d.is_masukin}, ${d.tipe}, ${d.fruits}, ${user.id})`;
   revalidatePath("/", "layout");
   redirect("/akun");
 }
@@ -39,11 +56,13 @@ export async function updateAccount(_: string | null, formData: FormData) {
   const id = Number(formData.get("id"));
   const d = parse(formData);
   if (!d.nama_akun) return "Nama akun wajib diisi.";
+  const { error } = await checkFruits(d.fruits, id);
+  if (error) return error;
 
   await sql`
     UPDATE accounts SET nama_akun = ${d.nama_akun}, password = ${d.password},
       is_create = ${d.is_create}, is_otw = ${d.is_otw}, is_ready = ${d.is_ready}, is_masukin = ${d.is_masukin},
-      tipe = ${d.tipe}, fruit = ${d.fruit}
+      tipe = ${d.tipe}, fruits = ${d.fruits}
     WHERE id = ${id}`;
   revalidatePath("/", "layout");
   redirect("/akun");
