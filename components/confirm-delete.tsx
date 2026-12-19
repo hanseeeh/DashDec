@@ -1,5 +1,7 @@
 "use client";
 
+import { Trash2 } from "lucide-react";
+
 export function ConfirmDelete({
   action,
   id,
@@ -17,8 +19,13 @@ export function ConfirmDelete({
       }}
     >
       <input type="hidden" name="id" value={id} />
-      <button type="submit" className="text-sm text-red-600 hover:underline">
-        Hapus
+      <button
+        type="submit"
+        aria-label="Hapus"
+        title="Hapus"
+        className="flex size-8 cursor-pointer items-center justify-center rounded-lg text-[var(--muted)] transition-colors hover:bg-[var(--danger)]/10 hover:text-[var(--danger)]"
+      >
+        <Trash2 className="size-4" strokeWidth={1.75} />
       </button>
     </form>
   );
