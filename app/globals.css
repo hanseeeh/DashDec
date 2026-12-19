@@ -1,34 +1,105 @@
 @import "tailwindcss";
 
-@theme {
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+  --surface: #ffffff;
+  --surface-muted: #fafafa;
+  --surface-hover: #f4f4f5;
+  --border: #ededed;
+  --border-strong: #d4d4d8;
+  --muted: #71717a;
+  --muted-soft: #a1a1aa;
+  --fill-strong: #171717;
+  --on-foreground: #ffffff;
+  --focus-halo: rgba(23, 23, 23, 0.08);
+  --shadow-pop: 0 8px 24px rgba(0, 0, 0, 0.08);
+  --danger: #e5484d;
+  --success: #22a06b;
+  --warning: #f5b800;
+  --warning-text: #8a6500;
+  --sidebar-width: 16rem;
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --background: #0b0b0d;
+  --foreground: #e8e8ec;
+  --surface: #18181b;
+  --surface-muted: #141417;
+  --surface-hover: #28282d;
+  --border: #2e2e34;
+  --border-strong: #42424a;
+  --muted: #a6a6af;
+  --muted-soft: #8a8a94;
+  --fill-strong: #e8e8ec;
+  --on-foreground: #0b0b0d;
+  --focus-halo: rgba(232, 232, 236, 0.14);
+  --shadow-pop: 0 10px 30px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.04);
+  --warning-text: #f5c542;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: var(--font-open-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--border);
+  }
 }
 
 body {
-  @apply bg-white text-neutral-900 antialiased;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Fokus keyboard hanya untuk link & tombol. Input punya gaya fokus sendiri (border + halo). */
+@layer base {
+  :where(a, button, [role="menuitem"]):focus-visible {
+    outline: 2px solid var(--foreground);
+    outline-offset: 2px;
+  }
+  :where(input, select, textarea):focus,
+  :where(input, select, textarea):focus-visible {
+    outline: none;
+  }
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
 }
 
 @utility input {
-  @apply w-full rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm outline-none focus:border-neutral-900 focus:ring-1 focus:ring-neutral-900;
+  @apply h-10 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] px-3 text-sm text-[var(--foreground)] outline-none transition placeholder:text-[var(--muted-soft)] focus:border-[var(--foreground)] focus:shadow-[0_0_0_3px_var(--focus-halo)];
 }
 @utility label {
-  @apply mb-1 block text-xs font-medium text-neutral-600;
+  @apply mb-1.5 block text-xs font-medium text-[var(--foreground)];
 }
 @utility btn {
-  @apply inline-flex cursor-pointer items-center justify-center rounded-md px-3 py-2 text-sm font-medium transition disabled:opacity-50;
+  @apply inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-lg px-4 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50;
 }
 @utility btn-primary {
-  @apply btn bg-neutral-900 text-white hover:bg-neutral-700;
+  @apply btn bg-[var(--fill-strong)] text-[var(--on-foreground)] hover:opacity-90;
 }
 @utility btn-outline {
-  @apply btn border border-neutral-300 bg-white hover:bg-neutral-50;
+  @apply btn border border-[var(--border-strong)] bg-[var(--surface)] text-[var(--foreground)] hover:bg-[var(--surface-hover)];
+}
+@utility btn-sm {
+  @apply h-8 gap-1.5 px-3 text-xs;
 }
 @utility card {
-  @apply rounded-lg border border-neutral-200 bg-white;
+  @apply rounded-2xl border border-[var(--border)] bg-[var(--surface)];
 }
 @utility th {
-  @apply px-4 py-3 text-left text-xs font-medium uppercase tracking-wide text-neutral-500;
+  @apply whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-[var(--muted)];
 }
 @utility td {
-  @apply px-4 py-3 text-sm;
+  @apply px-4 py-3.5 align-middle text-sm text-[var(--foreground)];
 }

@@ -1,8 +1,14 @@
 import Link from "next/link";
 import { sql } from "@/lib/db";
 import { can, requireUser } from "@/lib/auth";
-import { angka } from "@/lib/format";
+import { Plus } from "lucide-react";
 import { ConfirmDelete } from "@/components/confirm-delete";
+import { PageHeader } from "@/components/ui/page-header";
+import { SearchForm } from "@/components/ui/search-form";
+import { Pagination } from "@/components/ui/pagination";
+import { EmptyRow } from "@/components/ui/empty-row";
+import { EditLink } from "@/components/ui/edit-link";
+import { Notice } from "@/components/ui/notice";
 import { deleteAccount, toggleStatus } from "./actions";
 import { AccountForm } from "./account-form";
 import { STATUS_FIELDS, type Account } from "@/lib/accounts";
@@ -10,6 +16,7 @@ import { PasswordCell } from "./password-cell";
 import { StatusCheck } from "./status-check";
 
 export const dynamic = "force-dynamic";
+export const metadata = { title: "Data Akun" };
 
 const PER_PAGE = 50;
 
@@ -44,78 +51,73 @@ export default async function AkunPage({
   const pageHref = (p: number) => `/akun?${new URLSearchParams({ ...(q && { q }), page: String(p) })}`;
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold">Data Akun</h1>
-        {can.create(user) && !sp.new && <Link href="/akun?new=1" className="btn-primary">+ Tambah</Link>}
-      </div>
-
-      {sp.new && can.create(user) && <AccountForm />}
-      {editing && <AccountForm key={editing.id} account={editing} />}
+    <div>
+      <PageHeader
+        title="Data Akun"
+        description="Catat akun beserta status prosesnya."
+        action={
+          can.create(user) && !sp.new ? (
+            <Link href="/akun?new=1" className="btn-primary">
+              <Plus className="size-4" /> Tambah Akun
+            </Link>
+          ) : null
+        }
+      />
 
       {!can.create(user) && !can.delete(user) && (
-        <p className="rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
-          Akun kamu bisa melihat data dan centang status. Minta akses Tambah/Hapus ke SuperAdmin.
-        </p>
+        <Notice>Akun kamu bisa melihat data dan centang status. Minta akses Tambah/Hapus ke SuperAdmin.</Notice>
       )}
 
-      <form className="flex gap-2">
-        <input name="q" defaultValue={q} placeholder="Cari nama akun / tipe / fruit..." className="input max-w-xs" />
-        <button className="btn-outline">Cari</button>
-      </form>
+      {sp.new && can.create(user) && <div className="mb-4"><AccountForm /></div>}
+      {editing && <div className="mb-4"><AccountForm key={editing.id} account={editing} /></div>}
 
-      <div className="card overflow-x-auto">
-        <table className="w-full">
-          <thead className="border-b border-neutral-200 bg-neutral-50">
-            <tr>
-              <th className="th w-12">No</th>
-              <th className="th">Nama Akun</th>
-              <th className="th">Password</th>
-              {STATUS_FIELDS.map((s) => (
-                <th key={s.key} className="th text-center">{s.label}</th>
-              ))}
-              <th className="th">Tipe</th>
-              <th className="th">Fruit</th>
-              {showActions && <th className="th text-right">Aksi</th>}
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-neutral-100">
-            {accounts.length === 0 && (
-              <tr><td colSpan={10} className="td py-10 text-center text-neutral-400">Belum ada data.</td></tr>
-            )}
-            {accounts.map((a, i) => (
-              <tr key={a.id} className="hover:bg-neutral-50">
-                <td className="td text-neutral-500">{(page - 1) * PER_PAGE + i + 1}</td>
-                <td className="td font-medium">{a.nama_akun}</td>
-                <td className="td"><PasswordCell value={a.password} /></td>
-                {STATUS_FIELDS.map((s) => (
-                  <td key={s.key} className="td">
-                    <StatusCheck action={toggleStatus} id={a.id} field={s.key} on={a[s.key]} disabled={!can.toggleStatus(user)} />
-                  </td>
-                ))}
-                <td className="td">{a.tipe || "-"}</td>
-                <td className="td">{a.fruit || "-"}</td>
-                {showActions && (
-                  <td className="td">
-                    <div className="flex justify-end gap-3">
-                      {canEdit && <Link href={`/akun?edit=${a.id}`} className="text-sm hover:underline">Edit</Link>}
-                      {can.delete(user) && <ConfirmDelete action={deleteAccount} id={a.id} message={`Hapus akun ${a.nama_akun}?`} />}
-                    </div>
-                  </td>
-                )}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-
-      <div className="flex items-center justify-between text-sm text-neutral-500">
-        <span>{angka(total)} akun</span>
-        <div className="flex items-center gap-2">
-          {page > 1 && <Link href={pageHref(page - 1)} className="btn-outline">Sebelumnya</Link>}
-          <span>Hal {page} / {pages}</span>
-          {page < pages && <Link href={pageHref(page + 1)} className="btn-outline">Berikutnya</Link>}
+      <div className="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] px-4 py-3">
+          <SearchForm defaultValue={q} placeholder="Cari nama akun / tipe / fruit..." />
         </div>
+        <div className="overflow-x-auto">
+          <table className="w-full border-collapse">
+            <thead>
+              <tr className="border-b border-[var(--border)] bg-[var(--surface-muted)]">
+                <th className="th w-12">No</th>
+                <th className="th">Nama Akun</th>
+                <th className="th">Password</th>
+                {STATUS_FIELDS.map((s) => (
+                  <th key={s.key} className="th w-16 whitespace-normal text-center leading-tight">{s.label}</th>
+                ))}
+                <th className="th">Tipe</th>
+                <th className="th">Fruit</th>
+                {showActions && <th className="th text-right">Aksi</th>}
+              </tr>
+            </thead>
+            <tbody>
+              {accounts.length === 0 && <EmptyRow colSpan={10} message={q ? `Tidak ada hasil untuk "${q}".` : "Belum ada data."} />}
+              {accounts.map((a, i) => (
+                <tr key={a.id} className="border-b border-[var(--border)] transition-colors last:border-0 hover:bg-[var(--surface-hover)]">
+                  <td className="td text-[var(--muted)]">{(page - 1) * PER_PAGE + i + 1}</td>
+                  <td className="td font-medium">{a.nama_akun}</td>
+                  <td className="td"><PasswordCell value={a.password} /></td>
+                  {STATUS_FIELDS.map((s) => (
+                    <td key={s.key} className="td">
+                      <StatusCheck action={toggleStatus} id={a.id} field={s.key} on={a[s.key]} disabled={!can.toggleStatus(user)} />
+                    </td>
+                  ))}
+                  <td className="td">{a.tipe || "-"}</td>
+                  <td className="td">{a.fruit || "-"}</td>
+                  {showActions && (
+                    <td className="td">
+                      <div className="flex justify-end gap-1">
+                        {canEdit && <EditLink href={`/akun?edit=${a.id}`} />}
+                        {can.delete(user) && <ConfirmDelete action={deleteAccount} id={a.id} message={`Hapus akun ${a.nama_akun}?`} />}
+                      </div>
+                    </td>
+                  )}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <Pagination page={page} pages={pages} total={total} href={pageHref} unit="akun" />
       </div>
     </div>
   );

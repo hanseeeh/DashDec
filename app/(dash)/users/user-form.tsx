@@ -20,7 +20,10 @@ export function UserForm({ user }: { user?: UserRow }) {
 
   return (
     <form action={action} className="card space-y-4 p-5">
-      <p className="text-sm font-medium">{user ? "Edit User" : "Tambah User"}</p>
+      <div>
+        <h2 className="text-base font-semibold">{user ? "Edit User" : "Tambah User"}</h2>
+        <p className="mt-0.5 text-xs text-[var(--muted)]">Atur data login dan akses user.</p>
+      </div>
       {user && <input type="hidden" name="id" value={user.id} />}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div>
@@ -32,7 +35,7 @@ export function UserForm({ user }: { user?: UserRow }) {
           <input name="username" className="input" defaultValue={user?.username} required />
         </div>
         <div>
-          <label className="label">Password {user && <span className="text-neutral-400">(kosongkan jika tetap)</span>}</label>
+          <label className="label">Password {user && <span className="font-normal text-[var(--muted-soft)]">(kosongkan jika tetap)</span>}</label>
           <input name="password" type="password" className="input" minLength={6} required={!user} autoComplete="new-password" />
         </div>
         <div>
@@ -44,19 +47,19 @@ export function UserForm({ user }: { user?: UserRow }) {
         </div>
       </div>
       {role === "admin" && (
-        <div className="flex gap-6 text-sm">
+        <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
           <label className="flex items-center gap-2">
-            <input type="checkbox" name="can_create" defaultChecked={user?.can_create} /> Akses Tambah data
+            <input type="checkbox" className="size-4 accent-[var(--fill-strong)]" name="can_create" defaultChecked={user?.can_create} /> Akses Tambah data
           </label>
           <label className="flex items-center gap-2">
-            <input type="checkbox" name="can_delete" defaultChecked={user?.can_delete} /> Akses Hapus data
+            <input type="checkbox" className="size-4 accent-[var(--fill-strong)]" name="can_delete" defaultChecked={user?.can_delete} /> Akses Hapus data
           </label>
         </div>
       )}
-      {error && <p className="text-sm text-red-600">{error}</p>}
-      <div className="flex gap-2">
-        <SubmitButton>{user ? "Simpan Perubahan" : "Simpan"}</SubmitButton>
+      {error && <p className="text-sm text-[var(--danger)]">{error}</p>}
+      <div className="flex justify-end gap-2 border-t border-[var(--border)] pt-4">
         <Link href="/users" className="btn-outline">Batal</Link>
+        <SubmitButton>{user ? "Simpan Perubahan" : "Simpan"}</SubmitButton>
       </div>
     </form>
   );

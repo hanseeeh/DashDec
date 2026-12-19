@@ -11,7 +11,10 @@ export function AccountForm({ account }: { account?: Account }) {
 
   return (
     <form action={action} className="card space-y-4 p-5">
-      <p className="text-sm font-medium">{account ? "Edit Akun" : "Tambah Akun"}</p>
+      <div>
+        <h2 className="text-base font-semibold">{account ? "Edit Akun" : "Tambah Akun"}</h2>
+        <p className="mt-0.5 text-xs text-[var(--muted)]">Isi data akun lalu simpan.</p>
+      </div>
       {account && <input type="hidden" name="id" value={account.id} />}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div>
@@ -31,17 +34,17 @@ export function AccountForm({ account }: { account?: Account }) {
           <input name="fruit" className="input" defaultValue={account?.fruit} />
         </div>
       </div>
-      <div className="flex flex-wrap gap-6 text-sm">
+      <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
         {STATUS_FIELDS.map((s) => (
           <label key={s.key} className="flex items-center gap-2">
-            <input type="checkbox" name={s.key} defaultChecked={account?.[s.key]} /> {s.label}
+            <input type="checkbox" className="size-4 accent-[var(--fill-strong)]" name={s.key} defaultChecked={account?.[s.key]} /> {s.label}
           </label>
         ))}
       </div>
-      {error && <p className="text-sm text-red-600">{error}</p>}
-      <div className="flex gap-2">
-        <SubmitButton>{account ? "Simpan Perubahan" : "Simpan"}</SubmitButton>
+      {error && <p className="text-sm text-[var(--danger)]">{error}</p>}
+      <div className="flex justify-end gap-2 border-t border-[var(--border)] pt-4">
         <Link href="/akun" className="btn-outline">Batal</Link>
+        <SubmitButton>{account ? "Simpan Perubahan" : "Simpan"}</SubmitButton>
       </div>
     </form>
   );

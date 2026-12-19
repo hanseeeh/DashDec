@@ -1,5 +1,6 @@
 "use client";
 
+import { Check } from "lucide-react";
 import { useFormStatus } from "react-dom";
 
 function Box({ on, disabled }: { on: boolean; disabled: boolean }) {
@@ -8,12 +9,12 @@ function Box({ on, disabled }: { on: boolean; disabled: boolean }) {
     <button
       type="submit"
       disabled={disabled || pending}
-      className={`flex h-5 w-5 items-center justify-center rounded border text-xs ${
-        on ? "border-neutral-900 bg-neutral-900 text-white" : "border-neutral-300 bg-white"
-      } ${disabled ? "cursor-default" : "cursor-pointer hover:border-neutral-900"} ${pending ? "opacity-50" : ""}`}
+      className={`flex size-5 items-center justify-center rounded-md border transition-colors ${
+        on ? "border-[var(--fill-strong)] bg-[var(--fill-strong)] text-[var(--on-foreground)]" : "border-[var(--border-strong)] bg-[var(--surface)]"
+      } ${disabled ? "cursor-default" : "cursor-pointer hover:border-[var(--foreground)]"} ${pending ? "opacity-50" : ""}`}
       aria-pressed={on}
     >
-      {on && "✓"}
+      {on && <Check className="size-3.5" strokeWidth={3} />}
     </button>
   );
 }
