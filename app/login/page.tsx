@@ -6,6 +6,7 @@ import { Eye, EyeOff, Loader2, TriangleAlert } from "lucide-react";
 import { login } from "./actions";
 import { Logo } from "@/components/layout/logo";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
+import { BackgroundSettings } from "@/components/background/background-settings";
 
 const LINE =
   "w-full border-0 border-b border-[var(--border-strong)] bg-transparent pb-2.5 text-base outline-none transition-colors placeholder:text-[var(--muted-soft)] focus:border-[var(--foreground)] focus-visible:outline-none";
@@ -29,9 +30,12 @@ export default function LoginPage() {
   const [show, setShow] = useState(false);
 
   return (
-    <main className="relative flex min-h-screen items-center justify-center bg-[var(--background)] p-4 lg:p-8">
-      <ThemeToggle className="absolute right-4 top-4" />
-      <div className="flex w-full max-w-xl justify-center rounded-[2rem] border border-[var(--border)] bg-[var(--surface)] px-6 py-14 shadow-2xl shadow-black/10 sm:px-12">
+    <main className="relative flex min-h-screen items-center justify-center p-4 lg:p-8">
+      <div className="absolute right-4 top-4 z-20 flex items-center gap-1">
+        <BackgroundSettings />
+        <ThemeToggle />
+      </div>
+      <div className="card flex w-full max-w-xl justify-center rounded-[2rem] px-6 py-14 sm:px-12">
         <div className="w-full max-w-md">
           <div className="flex items-center justify-center gap-2.5">
             <Logo className="size-9" />

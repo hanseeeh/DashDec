@@ -1,6 +1,5 @@
 import { cn } from "@/lib/utils";
 
-// Logo transparan dipakai sebagai mask, jadi warnanya otomatis ikut tema (putih di gelap, hitam di terang).
 export function Logo({ className }: { className?: string }) {
   return (
     <span

@@ -1,43 +1,66 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-  --surface: #ffffff;
-  --surface-muted: #fafafa;
-  --surface-hover: #f4f4f5;
-  --border: #ededed;
-  --border-strong: #d4d4d8;
-  --muted: #71717a;
-  --muted-soft: #a1a1aa;
-  --fill-strong: #171717;
+  --background: #f3f3f6;
+  --foreground: #16161a;
+  --surface: rgba(255, 255, 255, 0.96);
+  --surface-muted: rgba(255, 255, 255, 0.45);
+  --surface-hover: rgba(20, 20, 30, 0.05);
+  --border: rgba(20, 20, 30, 0.08);
+  --border-strong: rgba(20, 20, 30, 0.16);
+  --muted: #6b6b76;
+  --muted-soft: #9d9da8;
+  --fill-strong: #16161a;
   --on-foreground: #ffffff;
-  --focus-halo: rgba(23, 23, 23, 0.08);
-  --shadow-pop: 0 8px 24px rgba(0, 0, 0, 0.08);
+  --focus-halo: rgba(20, 20, 30, 0.08);
+  --shadow-pop: 0 16px 40px -12px rgba(20, 20, 40, 0.22);
   --danger: #e5484d;
   --success: #22a06b;
   --warning: #f5b800;
   --warning-text: #8a6500;
+
+  --glass: rgba(255, 255, 255, 0.5);
+  --glass-border: rgba(255, 255, 255, 0.8);
+  --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 10px 30px -14px rgba(20, 20, 40, 0.18);
+  --ambient:
+    radial-gradient(55rem 38rem at 8% -10%, rgba(99, 102, 241, 0.16), transparent 60%),
+    radial-gradient(48rem 34rem at 105% 15%, rgba(20, 184, 166, 0.13), transparent 60%),
+    radial-gradient(42rem 30rem at 55% 115%, rgba(236, 72, 153, 0.1), transparent 60%);
+
   --sidebar-width: 16rem;
+  --sidebar-rail: 4.25rem;
+  --sidebar-current: var(--sidebar-width);
   color-scheme: light;
 }
 
 [data-theme="dark"] {
-  --background: #0b0b0d;
-  --foreground: #e8e8ec;
-  --surface: #18181b;
-  --surface-muted: #141417;
-  --surface-hover: #28282d;
-  --border: #2e2e34;
-  --border-strong: #42424a;
-  --muted: #a6a6af;
-  --muted-soft: #8a8a94;
-  --fill-strong: #e8e8ec;
+  --background: #08080a;
+  --foreground: #ececf1;
+  --surface: rgba(22, 22, 28, 0.97);
+  --surface-muted: rgba(255, 255, 255, 0.025);
+  --surface-hover: rgba(255, 255, 255, 0.06);
+  --border: rgba(255, 255, 255, 0.07);
+  --border-strong: rgba(255, 255, 255, 0.15);
+  --muted: #a3a3ae;
+  --muted-soft: #7c7c88;
+  --fill-strong: #ececf1;
   --on-foreground: #0b0b0d;
-  --focus-halo: rgba(232, 232, 236, 0.14);
-  --shadow-pop: 0 10px 30px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.04);
+  --focus-halo: rgba(236, 236, 241, 0.14);
+  --shadow-pop: 0 20px 50px -12px rgba(0, 0, 0, 0.7);
   --warning-text: #f5c542;
+
+  --glass: rgba(14, 14, 20, 0.3);
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 14px 40px -14px rgba(0, 0, 0, 0.7);
+  --ambient:
+    radial-gradient(55rem 38rem at 8% -10%, rgba(99, 102, 241, 0.2), transparent 60%),
+    radial-gradient(48rem 34rem at 105% 15%, rgba(20, 184, 166, 0.13), transparent 60%),
+    radial-gradient(42rem 30rem at 55% 115%, rgba(236, 72, 153, 0.11), transparent 60%);
   color-scheme: dark;
+}
+
+[data-sidebar="collapsed"] {
+  --sidebar-current: var(--sidebar-rail);
 }
 
 @theme inline {
@@ -53,13 +76,15 @@
 }
 
 body {
-  background: var(--background);
+  min-height: 100vh;
+  background-color: var(--background);
+  background-image: var(--ambient);
+  background-attachment: fixed;
   color: var(--foreground);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
 }
 
-/* Fokus keyboard hanya untuk link & tombol. Input punya gaya fokus sendiri (border + halo). */
 @layer base {
   :where(a, button, [role="menuitem"]):focus-visible {
     outline: 2px solid var(--foreground);
@@ -95,11 +120,24 @@ body {
   @apply h-8 gap-1.5 px-3 text-xs;
 }
 @utility card {
-  @apply rounded-2xl border border-[var(--border)] bg-[var(--surface)];
+  @apply rounded-2xl border border-[var(--glass-border)] bg-[var(--glass)] shadow-[var(--glass-shadow)] backdrop-blur-xl backdrop-saturate-[1.8];
+}
+@utility glass-pop {
+  @apply border border-[var(--glass-border)] bg-[var(--surface)] shadow-[var(--shadow-pop)] backdrop-blur-2xl backdrop-saturate-150;
 }
 @utility th {
   @apply whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-[var(--muted)];
 }
 @utility td {
   @apply px-4 py-3.5 align-middle text-sm text-[var(--foreground)];
+}
+
+@utility scroll-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root { --glass: #ffffff; }
+  [data-theme="dark"] { --glass: #141418; }
 }
