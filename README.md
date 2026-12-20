@@ -55,3 +55,7 @@ Aplikasi membutuhkan variabel lingkungan berikut (contoh ada di `.env.example`):
 | `DATABASE_URL` | Connection string Neon Postgres |
 | `AUTH_SECRET` | Kunci untuk menandatangani sesi login |
 | `SEED_NAME`, `SEED_USERNAME`, `SEED_PASSWORD` | Akun SuperAdmin pertama saat setup database |
+
+## Lisensi
+
+Project pribadi milik Hans Thobie Sachio ([hanseeeh](https://github.com/hanseeeh)). Kode boleh dibaca dan dijadikan referensi belajar, tetapi tidak boleh disalin, didistribusikan ulang, atau dipakai sebagai produk sendiri secara utuh tanpa izin. Untuk penggunaan lebih lanjut, hubungi pemilik melalui GitHub. Detail ada di [LICENSE](LICENSE).
